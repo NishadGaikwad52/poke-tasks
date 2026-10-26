@@ -387,8 +387,8 @@ class GoogleTasksClient:
             with urllib.request.urlopen(request, timeout=15) as response:
                 data = json.loads(response.read().decode("utf-8"))
         except urllib.error.HTTPError as exc:
-            if exc.code == 400:
-                raise GoogleError("Google refresh token is invalid or expired; visit /google/oauth", 401) from None
+            if exc.code in (400, 401):
+                raise GoogleError("Google refresh token or OAuth client credentials are invalid; visit /google/oauth", 401) from None
             raise RetryableGoogleError(f"Google token refresh failed (HTTP {exc.code})", 503) from None
         except (urllib.error.URLError, TimeoutError):
             raise RetryableGoogleError("Google token refresh timed out or is unavailable", 503) from None
@@ -740,7 +740,7 @@ class MCPServer:
                 return 503, {"Content-Type": "application/json"}, json_bytes({"error": "oauth_not_configured", "message": "Set GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, and GOOGLE_REDIRECT_URI"})
             state = secrets.token_urlsafe(32)
             self.db.save_oauth_state(state, time.time() + 600)
-            query = urllib.parse.urlencode({"client_id": self.config.client_id, "redirect_uri": self.config.redirect_uri, "response_type": "code", "scope": TASKS_SCOPE, "access_type": "offline", "include_granted_scopes": "true", "state": state})
+            query = urllib.parse.urlencode({"client_id": self.config.client_id, "redirect_uri": self.config.redirect_uri, "response_type": "code", "scope": TASKS_SCOPE, "access_type": "offline", "include_granted_scopes": "true", "prompt": "consent", "state": state})
             return 302, {"Location": f"{GOOGLE_AUTH_URL}?{query}", "Content-Type": "application/json"}, b""
         if route == "/callback":
             if method != "GET":
