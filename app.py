@@ -778,7 +778,7 @@ class MCPServer:
 class RequestHandler(http.server.BaseHTTPRequestHandler):
     server_version = "poke-google-tasks/1.0"
 
-    def _dispatch(self) -> None:
+    def _dispatch(self, include_body: bool = True) -> None:
         length = int(self.headers.get("Content-Length", "0"))
         body = self.rfile.read(length) if length else b""
         try:
@@ -792,7 +792,7 @@ class RequestHandler(http.server.BaseHTTPRequestHandler):
         if response:
             self.send_header("Content-Length", str(len(response)))
         self.end_headers()
-        if response:
+        if response and include_body:
             self.wfile.write(response)
 
     def do_GET(self) -> None:
@@ -800,6 +800,9 @@ class RequestHandler(http.server.BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:
         self._dispatch()
+
+    def do_HEAD(self) -> None:
+        self._dispatch(include_body=False)
 
     def log_message(self, format: str, *args: Any) -> None:
         # Never log query strings: OAuth codes and state values are query parameters.
