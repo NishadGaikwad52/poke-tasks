@@ -140,3 +140,9 @@ Completed tasks remain in SQLite and Google synchronization uses completed/hidde
 **Expired or invalid Google token** — Access tokens are refreshed automatically using `GOOGLE_REFRESH_TOKEN` or the token saved during `/google/oauth`. If Google reports that the refresh token is invalid or revoked, visit `/google/oauth` again and keep the database on the persistent disk.
 
 **Tasks appear offline** — Google errors do not discard local data. Inspect the MCP response's `offline`, `pending`, and `error` fields, then call `sync_tasks` after Google connectivity and OAuth are restored.
+
+## Cloudflare Workers deployment
+
+The repository includes a TypeScript Worker rewrite in `src/worker.ts`. It keeps the same MCP tools and OAuth routes, replaces local SQLite with Cloudflare D1, and processes queued synchronization work when requests arrive instead of using a background Python thread. Run the migration in `migrations/0001_initial.sql`, set the D1 database ID in `wrangler.jsonc`, add the Google and MCP secrets with Wrangler, then deploy with `npm run deploy`.
+
+The Worker endpoint is `POST /mcp` and health is `GET /healthz`. It does not need a keepalive pinger. The original Python/Render files remain as a rollback reference until the Worker deployment is verified.

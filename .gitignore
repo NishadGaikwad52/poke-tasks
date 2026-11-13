@@ -222,3 +222,7 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Node/Cloudflare Worker tooling
+node_modules/
+.wrangler/
